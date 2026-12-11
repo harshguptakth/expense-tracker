@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "./App.css";
 
-const API = "https://backend-production-b8bbc2e5.up.railway.app";
+const API = "https://backend-production-b8bbc2e5.up.railway.app/api"; 
 
 const categories = [
     "Food",
