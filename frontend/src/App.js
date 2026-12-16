@@ -80,6 +80,23 @@ const parseResponse = async (response) => {
 // AUTH SCREEN
 // =====================================================
 
+function Waves() {
+    return <svg className="waves" viewBox="0 0 440 180" preserveAspectRatio="none" aria-hidden="true">
+        {Array.from({length:34},(_,i) => <path key={i} fill="none" stroke="white" opacity=".26" strokeWidth=".9"
+          d={`M-5 ${165+i*3} C170 ${190-i*2} 225 ${200-i*6} 325 ${55+i*4} S460 ${155-i*6} 500 ${35+i*2}`}/>)}
+    </svg>;
+}
+
+function WalletArt() {
+    return <div className="wallet-art" aria-hidden="true">
+        <div className="orbit"/><div className="orbit inner"/>
+        <div className="plastic back"><b>₹</b></div>
+        <div className="plastic front"><Waves/><span>Expense Tracker</span>
+        <div className="chip"/><strong>••••　••••　••••　2048</strong><i/></div>
+        <div className="coin">₹</div><div className="coin small">₹</div>
+    </div>;
+}
+
 function AuthScreen({ onLogin }) {
     const [visible, setVisible] = useState(false);
     const [mode, setMode] = useState("login");
@@ -160,17 +177,7 @@ function AuthScreen({ onLogin }) {
                 <div className="auth-hero">
                     <h1>See where your<br /><span>money goes.</span></h1>
                     <p>Track spending, plan your monthly budget and see how much you save.</p>
-                    <div className="sample" aria-label="Example savings chart">
-                        <div>Monthly savings <small>Example</small></div>
-                        <strong>₹12,450</strong>
-                        <svg viewBox="0 0 450 105" aria-hidden="true">
-                            <defs><linearGradient id="area" x2="0" y2="1"><stop stopColor="#abf8c9" stopOpacity=".45"/><stop offset="1" stopColor="#abf8c9" stopOpacity="0"/></linearGradient></defs>
-                            <path d="M5 88L45 69L85 75L125 49L165 60L205 52L245 30L285 48L325 32L365 40L405 18L445 10V104H5Z" fill="url(#area)"/>
-                            <path d="M5 88L45 69L85 75L125 49L165 60L205 52L245 30L285 48L325 32L365 40L405 18L445 10" fill="none" stroke="#abf8c9" strokeWidth="3" strokeLinejoin="round"/>
-                            <circle cx="445" cy="10" r="5" fill="#abf8c9"/>
-                        </svg>
-                        <footer>{["Jan","Feb","Mar","Apr","May","Jun"].map(m => <span key={m}>{m}</span>)}</footer>
-                    </div>
+                    <WalletArt/>
                 </div>
             </div>
 
@@ -201,7 +208,7 @@ function AuthScreen({ onLogin }) {
                                     id="name"
                                     type="text"
                                     autoComplete="name"
-                                    placeholder="Harsh Kumar"
+                                    placeholder="Your full name"
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
                                 />
@@ -278,7 +285,7 @@ function StatCard({ variant, label, value, hint, icon }) {
                 <span>{label}</span>
                 <div className={`stat-icon ${variant}`}>{icon}</div>
             </div>
-            <h2>{value}</h2>
+            {variant === "balance" && <Waves/>}<h2>{value}</h2>
             <small>{hint}</small>
         </div>
     );
@@ -378,6 +385,11 @@ function SpendingTrend({ transactions }) {
     const [selected, select] = useState(null);
     const max = Math.max(1, ...series.map(d => d.value));
     const point = series[selected];
+    const ceiling = Math.ceil(max / (max < 100 ? 4 : max < 1000 ? 100 : 400)) * (max < 100 ? 4 : max < 1000 ? 100 : 400);
+    const step = 600 / (days - 1);
+    const y = i => 160 - series[i].value * 160 / ceiling;
+    const curve = series.map((d,i) => i === 0 ? `M0 ${y(0)}` :
+        `C${(i-.5)*step} ${y(i-1)} ${(i-.5)*step} ${y(i)} ${i*step} ${y(i)}`).join(" ");
     return <section className="analytics-card trend">
         <div className="trend-head">
             <div><h3>Daily spending</h3>
@@ -387,14 +399,25 @@ function SpendingTrend({ transactions }) {
             <div>{[7,30].map(n => <button key={n} aria-pressed={days === n}
                 onClick={() => { setDays(n); select(null); }}>{n}D</button>)}</div>
         </div>
-        <div className="daily-bars" onMouseLeave={() => select(null)}>
-            {series.map(({ date, value }, i) => <button key={date.getTime()}
-                aria-label={formatDate(date) + " " + fmt(value)}
-                onFocus={() => select(i)} onBlur={() => select(null)}
-                onMouseEnter={() => select(i)} onClick={() => select(i)}>
-                <span style={{height: Math.max(3, 100 * value / max) + "%",
-                    background: value ? i === selected ? "#e9aa43" : "var(--brand)" : "var(--border)"}}/>
-            </button>)}
+        <div className="graph">
+            <div className="ticks">{[1,.75,.5,.25,0].map(x => <span key={x}>{fmt(Math.round(x * ceiling))}</span>)}</div>
+            <div className="plot">
+                <svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
+                    <defs><linearGradient id="daily" x2="0" y2="1"><stop stopColor="#805aff" stopOpacity=".35"/><stop offset="1" stopColor="#805aff" stopOpacity=".01"/></linearGradient></defs>
+                    <path d={curve + " L600 160 H0Z"} fill="url(#daily)"/>
+                    <path d={curve} fill="none" stroke="var(--brand)" strokeWidth="3" vectorEffect="non-scaling-stroke"/>
+                </svg>
+                <div className="daily-bars" onMouseLeave={() => select(null)}>
+                {series.map(({date,value},i) => <button key={date.getTime()}
+                    style={{left: 100*i/(days-1)+"%",width: 100/(days-1)+"%"}}
+                    aria-label={formatDate(date)+" "+fmt(value)}
+                    onFocus={() => select(i)} onBlur={() => select(null)}
+                    onMouseEnter={() => select(i)} onClick={() => select(i)}>
+                    {(days===7 || i===selected) && <i style={{bottom: 100*value/ceiling+"%"}}/>}
+                    {i===selected && <b className={i<days*.25?"first":i>days*.75?"last":""}>{fmt(value)}</b>}
+                </button>)}
+                </div>
+            </div>
         </div>
         <footer>{series.filter((_, i) => days === 7 || [0,7,14,21,29].includes(i)).map(({date}) =>
             <span key={date.getTime()}>{date.toLocaleDateString("en-IN", days === 7 ? {weekday:"short"} : {day:"numeric",month:"short"})}</span>)}</footer>
@@ -755,12 +778,12 @@ function App() {
                 <header className="topbar">
                     <div>
                         <h1>{pageTitles[activePage]}</h1>
-                        <p>Welcome back, {firstName} 👋</p>
+                        <p>Welcome back, {firstName}</p>
                     </div>
 
                     <div className="topbar-actions">
                         <div className="search-box">
-                            <span>⌕</span>
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
                             <input
                                 type="text"
                                 placeholder="Search transactions…"
@@ -817,21 +840,42 @@ function App() {
                                     </div>
                                 </div>
 
-                                <div className="progress-container">
-                                    <div className="progress-track">
-                                        <div
-                                            className={`progress-fill ${budgetState}`}
-                                            style={{ width: `${budgetUsed}%` }}
-                                        />
-                                    </div>
-                                    <span>{Math.round(budgetUsed)}%</span>
+                                <div className={"ring " + budgetState} style={{"--percent":budgetUsed+"%"}}>
+                                    <div><strong>{Math.round(monthExpense / budget * 100)}%</strong><span>used</span></div>
                                 </div>
-
                                 <p className={`budget-message ${budgetState}`}>{budgetMessage}</p>
                             </div>
 
                         </div>
 
+                        <div className="recent-section">
+                            <div className="section-header">
+                                <div>
+                                    <h3>Recent transactions</h3>
+                                    <p>Your latest activity</p>
+                                </div>
+                                <button className="view-all" onClick={() => setActivePage("transactions")}>
+                                    View all →
+                                </button>
+                            </div>
+
+                            {loadingData && transactions.length === 0 ? (
+                                <div className="loading-state">Loading your transactions…</div>
+                            ) : transactions.length === 0 ? (
+                                <EmptyState
+                                    title="No transactions yet"
+                                    text="Add your first income or expense to start tracking."
+                                    action="+ Add transaction"
+                                    onAction={openAddModal}
+                                />
+                            ) : (
+                                <TransactionTable
+                                    items={transactions.slice(0, 5)}
+                                    onEdit={openEditModal}
+                                    onDelete={deleteTransaction}
+                                />
+                            )}
+                        </div>
                         <div className="analytics-grid">
                             <div className="analytics-card">
                                 <div className="section-header">
@@ -935,34 +979,7 @@ function App() {
                             </div>
                         </div>
 
-                        <div className="recent-section">
-                            <div className="section-header">
-                                <div>
-                                    <h3>Recent transactions</h3>
-                                    <p>Your latest activity</p>
-                                </div>
-                                <button className="view-all" onClick={() => setActivePage("transactions")}>
-                                    View all →
-                                </button>
-                            </div>
 
-                            {loadingData && transactions.length === 0 ? (
-                                <div className="loading-state">Loading your transactions…</div>
-                            ) : transactions.length === 0 ? (
-                                <EmptyState
-                                    title="No transactions yet"
-                                    text="Add your first income or expense to start tracking."
-                                    action="+ Add transaction"
-                                    onAction={openAddModal}
-                                />
-                            ) : (
-                                <TransactionTable
-                                    items={transactions.slice(0, 5)}
-                                    onEdit={openEditModal}
-                                    onDelete={deleteTransaction}
-                                />
-                            )}
-                        </div>
                     </div>
                 )}
 
@@ -982,7 +999,7 @@ function App() {
 
                         <div className="filters">
                             <div className="filter-search">
-                                <span>⌕</span>
+                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
                                 <input
                                     type="text"
                                     placeholder="Search by title or category…"
