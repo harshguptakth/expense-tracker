@@ -87,13 +87,44 @@ function Waves() {
     </svg>;
 }
 
+function Coil() {
+    return <svg className="coil" viewBox="0 0 240 240" aria-hidden="true">
+        {Array.from({length:72}, (_,n) =>
+            <ellipse key={n} cx="120" cy="83" rx="85" ry="38" fill="none" stroke="currentColor"
+             strokeWidth="1.1" transform={`rotate(${n*5} 120 120) rotate(38 120 83)`}/>)}
+    </svg>;
+}
+
 function WalletArt() {
     return <div className="wallet-art" aria-hidden="true">
         <div className="orbit"/><div className="orbit inner"/>
-        <div className="plastic back"><b>₹</b></div>
-        <div className="plastic front"><Waves/><span>Expense Tracker</span>
+        <div className="plastic back"><Waves/><b>₹</b></div>
+        <div className="plastic front"><Coil/><span>Expense Tracker</span>
         <div className="chip"/><strong>••••　••••　••••　2048</strong><i/></div>
         <div className="coin">₹</div><div className="coin small">₹</div>
+    </div>;
+}
+
+function Overview({balance, income, expense, rate}) {
+    const [masked, mask] = useState(false);
+    const amount = value => masked ? "•••••" : fmt(value);
+    return <div className="overview">
+        <section className="funds stat-card">
+            <Coil/>
+            <button type="button" aria-pressed={masked} onClick={() => mask(!masked)}>
+                Current balance
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                    <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>
+                    {masked && <path d="M3 3L21 21"/>}
+                </svg>
+            </button>
+            <strong>{amount(balance)}</strong>
+            <span>{income > 0 ? (masked ? "•••" : rate+"%") + " savings rate" : "All time"}</span>
+        </section>
+        <div className="flow">
+            <div><span><i>↙</i> Income</span><strong>{amount(income)}</strong></div>
+            <div><span><i>↗</i> Expenses</span><strong>{amount(expense)}</strong></div>
+        </div>
     </div>;
 }
 
@@ -167,7 +198,7 @@ function AuthScreen({ onLogin }) {
         <div className="auth-page">
             <div className="auth-left">
                 <div className="auth-brand">
-                    <div className="brand-icon">₹</div>
+                    <div className="brand-icon"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 20L9 6h5L7 20zm8 0 7-14h5l-7 14zm8 0 4-8 3 8z" fill="currentColor"/></svg></div>
                     <div>
                         <h2>Expense</h2>
                         <span>Tracker</span>
@@ -175,7 +206,7 @@ function AuthScreen({ onLogin }) {
                 </div>
 
                 <div className="auth-hero">
-                    <h1>See where your<br /><span>money goes.</span></h1>
+                    <h1>Your money.<br /><span>In focus.</span></h1>
                     <p>Track spending, plan your monthly budget and see how much you save.</p>
                     <WalletArt/>
                 </div>
@@ -184,7 +215,7 @@ function AuthScreen({ onLogin }) {
             <div className="auth-right">
                 <div className="auth-card">
                     <div className="auth-mobile-brand">
-                        <div className="brand-icon">₹</div>
+                        <div className="brand-icon"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 20L9 6h5L7 20zm8 0 7-14h5l-7 14zm8 0 4-8 3 8z" fill="currentColor"/></svg></div>
                         <div>
                             <h2>Expense</h2>
                             <span>Tracker</span>
@@ -291,6 +322,24 @@ function StatCard({ variant, label, value, hint, icon }) {
     );
 }
 
+function CategoryGlyph({category}) {
+    const paths = {
+        Food: "M4 3v6q3 4 6 0V3M7 3v18M19 21V3q-5 3-5 11h5",
+        Shopping: "M4 8h16l1 13H3z M9 10V6a3 3 0 0 1 6 0v4",
+        Travel: "M3 16v-5l3-6h12l3 6v5H3zM3 11h18M6 14h1m10 0h1M5 16v3m14-3v3",
+        Bills: "M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6m-6 5h4",
+        Salary: "M3 7h18v13H3zM8 7V4h8v3M3 12h18m-10-1v3h2v-3",
+        Entertainment: "M4 4h16v16H4zM10 9l5 3-5 3z",
+        Health: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
+        Education: "M2 9l10-5 10 5-10 5zM6 11v6q6 4 12 0v-6",
+        Freelance: "M4 5h16v12H4zM2 20h20"
+    };
+    return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
+        <path d={paths[category] || "M4 4h16v16H4z M8 12h8"}/>
+    </svg>;
+}
+
 function TransactionTable({ items, onEdit, onDelete, className = "" }) {
     return (
         <div className={`transaction-table ${className}`}>
@@ -308,7 +357,7 @@ function TransactionTable({ items, onEdit, onDelete, className = "" }) {
                     <div className="table-row" key={t._id}>
                         <div className="transaction-name">
                             <div className={`transaction-icon ${isIncome ? "income" : "expense"}`}>
-                                {isIncome ? "↗" : "↘"}
+                                <CategoryGlyph category={t.category}/>
                             </div>
                             <div>
                                 <strong>{t.title}</strong>
@@ -403,7 +452,7 @@ function SpendingTrend({ transactions }) {
             <div className="ticks">{[1,.75,.5,.25,0].map(x => <span key={x}>{fmt(Math.round(x * ceiling))}</span>)}</div>
             <div className="plot">
                 <svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
-                    <defs><linearGradient id="daily" x2="0" y2="1"><stop stopColor="#805aff" stopOpacity=".35"/><stop offset="1" stopColor="#805aff" stopOpacity=".01"/></linearGradient></defs>
+                    <defs><linearGradient id="daily" x2="0" y2="1"><stop stopColor="currentColor" stopOpacity=".35"/><stop offset="1" stopColor="currentColor" stopOpacity=".01"/></linearGradient></defs>
                     <path d={curve + " L600 160 H0Z"} fill="url(#daily)"/>
                     <path d={curve} fill="none" stroke="var(--brand)" strokeWidth="3" vectorEffect="non-scaling-stroke"/>
                 </svg>
@@ -431,7 +480,7 @@ function App() {
 
     const [activePage, setActivePage] = useState("dashboard");
     const [darkMode, setDarkMode] = useState(
-        () => localStorage.getItem("expense_dark") === "1"
+        () => localStorage.getItem("expense_dark") !== "0"
     );
 
     const [showModal, setShowModal] = useState(false);
@@ -723,7 +772,7 @@ function App() {
 
             <aside className="sidebar">
                 <div className="sidebar-brand">
-                    <div className="brand-icon">₹</div>
+                    <div className="brand-icon"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 20L9 6h5L7 20zm8 0 7-14h5l-7 14zm8 0 4-8 3 8z" fill="currentColor"/></svg></div>
                     <div>
                         <h2>Expense</h2>
                         <span>Tracker</span>
@@ -786,7 +835,7 @@ function App() {
                             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
                             <input
                                 type="text"
-                                placeholder="Search transactions…"
+                                placeholder="Search…" aria-label="Search transactions"
                                 value={search}
                                 onChange={(e) => handleSearch(e.target.value)}
                             />
@@ -802,19 +851,11 @@ function App() {
 
                 {activePage === "dashboard" && (
                     <div className="dashboard-page">
-                        <div className="stats-grid">
-                            <StatCard variant="income" label="Total income" icon="↗"
-                                value={fmt(totalIncome)} hint="All-time income" />
-                            <StatCard variant="expense" label="Total expenses" icon="↘"
-                                value={fmt(totalExpense)} hint="All-time spending" />
-                            <StatCard variant="balance" label="Current balance" icon="₹"
-                                value={fmt(balance)} hint="Income minus expenses" />
-                            <StatCard variant="savings" label="Savings rate" icon="%"
-                                value={`${savingsRate}%`} hint="Share of income saved" />
-                        </div>
-
-                        <div className="dashboard-grid">
+                        <div className="summary-grid">
+                            <Overview balance={balance} income={totalIncome} expense={totalExpense} rate={savingsRate}/>
                             <SpendingTrend transactions={transactions} />
+                        </div>
+                        <div className="activity-grid">
                             <div className="budget-card">
                                 <div className="section-header">
                                     <div>
@@ -846,7 +887,6 @@ function App() {
                                 <p className={`budget-message ${budgetState}`}>{budgetMessage}</p>
                             </div>
 
-                        </div>
 
                         <div className="recent-section">
                             <div className="section-header">
@@ -875,6 +915,7 @@ function App() {
                                     onDelete={deleteTransaction}
                                 />
                             )}
+                        </div>
                         </div>
                         <div className="analytics-grid">
                             <div className="analytics-card">
