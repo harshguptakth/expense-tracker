@@ -21,7 +21,10 @@ app.use("/api/transactions", transactionRoutes);
 
 // ================= HOME =================
 
-app.get("/", (req, res) => {
+const buildDir = require("node:path").resolve(__dirname, "../frontend/build");
+app.use(express.static(buildDir));
+
+app.get("/api/health", (req, res) => {
     res.json({
         message: "Expense Tracker Backend is Running"
     });
