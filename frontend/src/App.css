@@ -1885,3 +1885,57 @@ h1, h2, h3 {
 .daily-bars span {width:72%;max-width:32px;border-radius:6px 6px 0 0}
 .trend footer span {flex:1;text-align:center}
 @media(max-width:680px){.trend footer {font-size:10px}}
+:root {--bg:#f5f5fb;--text:#171634;--muted:#676882;--brand:#6946e9;--brand-soft:#eeeaff;--border:#e8e7f2;--sidebar:#17152e;--radius:21px;--shadow:0 6px 20px #29245b06}
+.app.dark-mode {--brand:#ad99ff;--brand-soft:#38315c;--sidebar:#14122a;--bg:#100f20;--surface:#1d1b32;--surface-2:#28253f;--border:#343151}
+.auth-page {background:#f6f6fd;grid-template-columns:1fr 1fr}
+.auth-left {background:radial-gradient(ellipse at 35% 105%,#8059fc,transparent 65%),linear-gradient(145deg,#10102b,#2a215c);padding:38px 9%}
+.auth-hero {margin:auto;max-width:560px;width:100%}
+.auth-hero h1 {margin:0 0 16px;line-height:1.07;font-size:clamp(42px,4.6vw,70px)}
+.auth-hero h1 span {color:#c5b5ff}
+.auth-hero p,.auth-brand span,.sidebar-brand span {color:#ccc7ea}
+.auth-card {padding:42px;max-width:460px;box-shadow:0 26px 80px #32267310}
+.auth-heading h2 {font-size:32px}
+.brand-icon,.top-add-button,.auth-submit,.nav-item.active,.save-button {background:linear-gradient(115deg,#7857ff,#5734d5);box-shadow:0 5px 15px #6142ce26;color:white}
+.auth-switch button,.password-row button {color:#633edc}
+.wallet-art {position:relative;width:min(96%,490px);aspect-ratio:1.54;margin:24px auto 0;isolation:isolate;font-size:16px}
+.orbit {position:absolute;inset:14% -12%;border-radius:50%;border:1px solid #ffffff42;transform:rotate(-21deg)}
+.orbit.inner {inset:4% -23%;opacity:.55}
+.plastic {position:absolute;width:67%;height:64%;border-radius:22px;box-shadow:0 24px 48px #0f083759;border:1px solid #ffffff57;overflow:hidden}
+.plastic.back {background:linear-gradient(130deg,#bbfcdd,#6fd6cd);color:#145452;transform:rotate(14deg);left:24%;top:12%;text-align:right;padding:4%;font-size:26px}
+.plastic.front {transform:rotate(-11deg);left:11%;top:24%;background:linear-gradient(135deg,#a899ff,#7044f4 55%,#4425ab);padding:5%;font-weight:700}
+.plastic strong {position:absolute;bottom:14%;left:8%;font-size:clamp(11px,1.1vw,17px)}
+.plastic i,.plastic i:after {position:absolute;width:28px;height:28px;border-radius:50%;background:#ffffff99;right:12%;bottom:12%}
+.plastic i:after {content:"";right:-14px;bottom:0}
+.chip {position:absolute;top:42%;width:14%;height:16%;border-radius:6px;background:linear-gradient(135deg,#fff6c3,#f3b956);border:1px solid #ffffff99}
+.coin {position:absolute;right:8%;bottom:6%;width:18%;aspect-ratio:1;display:grid;place-items:center;background:linear-gradient(135deg,#fff2ac,#ffbc36);color:#ac6013;border:5px solid #ffdc69;box-shadow:0 6px #e09d20,0 18px 29px #180d5644,inset 1px 2px 4px #cf8b1c;border-radius:50%;transform:rotate(17deg);font-size:clamp(28px,3vw,42px);font-weight:800}
+.coin.small {top:7%;left:2%;transform:rotate(-19deg) scale(.61)}
+.waves {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.balance-card {order:-1;background:linear-gradient(115deg,#4931c5,#865eff);border:0}
+.balance-card small,.balance-card .stat-card-top {color:white}
+.balance-card>*:not(svg){position:relative;z-index:1}
+.balance-card .stat-icon {color:white;background:#fff3}
+.stat-card h2 {font-size:clamp(22px,2vw,32px)}
+.dashboard-grid {grid-template-columns:minmax(0,1.85fr) minmax(285px,1fr)}
+.budget-card {display:flex;flex-direction:column;align-items:stretch}
+.budget-card .section-header {margin-bottom:4px}
+.budget-amount {order:2;margin:4px 0}
+.budget-message {order:3;margin-top:5px;text-align:center}
+.ring {margin:6px auto;display:grid;place-items:center;width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--colour,var(--brand)) var(--percent),var(--brand-soft) 0)}
+.ring.warn {--colour:#e6a025}.ring.over {--colour:#dc466c}
+.ring div {border-radius:50%;background:var(--surface);height:80%;width:80%;display:grid;place-content:center;text-align:center;font-size:12px;color:var(--muted)}
+.ring strong {font-size:24px;color:var(--text)}
+.graph {display:flex;gap:12px;margin:20px 14px 12px 0;height:158px}
+.ticks {display:flex;flex-direction:column;justify-content:space-between;margin:-7px 0;color:var(--muted);font-size:11px}
+.plot {position:relative;flex:1;background:linear-gradient(var(--border) 1px,transparent 1px) 0 0/100% 25%;border-bottom:1px solid var(--border)}
+.plot svg,.plot .daily-bars {position:absolute;inset:0;width:100%;height:100%;margin:0;background:none}
+.plot button {position:absolute;transform:translateX(-50%);height:100%}
+.plot button i {position:absolute;left:50%;transform:translate(-50%,50%);width:10px;height:10px;background:var(--surface);border:3px solid var(--brand);border-radius:50%}
+.plot button b {position:absolute;top:-21px;background:#211c46;color:white;padding:5px 8px;border-radius:8px;z-index:3;font-size:12px}
+.plot .first {left:50%}.plot .last {right:50%}
+.trend footer {margin-left:42px;justify-content:space-between}
+.trend footer span {flex:none}
+.trend-head button[aria-pressed=true]{background:#6946e9}
+@media(min-width:901px){.sidebar{width:222px}.main-content{margin-left:222px;width:calc(100% - 222px);padding:0 26px 48px}}
+@media(max-width:1030px){.dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.auth-page{grid-template-columns:1fr}.auth-card{padding:26px}.auth-right{background:linear-gradient(160deg,#201948,#6748db)}}
+@media(max-width:680px){.topbar{position:static}.main-content{padding-bottom:110px}.trend{padding:16px}.graph{height:122px}.stat-card h2{font-size:19px}.daily-bars button{min-height:0}.auth-heading h2{font-size:25px}}
